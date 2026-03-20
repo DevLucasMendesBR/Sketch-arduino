@@ -1,0 +1,154 @@
+#include <Servo.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+Servo servoBarriga;
+
+#define endereco 0x27
+#define colunas 16
+#define linhas 2
+LiquidCrystal_I2C lcd(endereco, colunas, linhas);
+
+String perguntas[] = {"Dor de garganta?", "Febre?", "Tosse?", "Coriza?", "Dor de cabeca?"};
+int respostas[5] = {0, 0, 0, 0, 0};
+
+int botaoSim = 2;
+int botaoNao = 3;
+
+int fase = 0;
+
+void setup() {
+  Serial.begin(9600);
+  lcd.init();
+  lcd.backlight();
+  lcd.clear();
+  pinMode(botaoSim, INPUT_PULLUP);
+  pinMode(botaoNao, INPUT_PULLUP);
+  servoBarriga.attach(10);
+}
+
+void loop() {
+  lcd.print("Responda com sim");
+  lcd.setCursor(0,1);
+  lcd.print("ou nao");
+  delay(4000);
+  lcd.clear();
+  fazerPerguntas();
+  diagnosticar();
+  
+}
+
+void fazerPerguntas(){
+ 
+  for (int i = 0; i < 5; true) {
+    lcd.println(perguntas[i]);
+    delay(500);
+    lcd.clear();
+
+    if (digitalRead(botaoSim) == LOW || digitalRead(botaoNao) == LOW) {
+      if (digitalRead(botaoSim) == LOW) {
+        respostas[i] = 1;
+        lcd.print("Sim");
+        delay(1500);
+        lcd.clear();
+        fase = fase + 1;
+      } else if (digitalRead(botaoNao) == LOW) {
+        respostas[i] = 2;
+        lcd.println("Não");
+        delay(1500);
+        lcd.clear();
+        fase = fase + 1;
+      }
+      delay(500);
+      i++;
+    }
+  }
+}
+void diagnosticar() {
+  if (respostas[0]==1 && respostas[1]==1 && respostas[2]==1 && respostas[3]==1 && respostas[4]==1 && fase == 5) {
+    lcd.print("Você está com");
+    lcd.setCursor(0,1);
+    lcd.print("Gripe");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar Cinegripe");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+    
+  }
+  else if (respostas[0]==2 && respostas[1]==2 && respostas[2]==2 && respostas[3]==2 && respostas[4]==2 && fase == 5) {
+    lcd.print("Voce esta ");
+    lcd.setCursor(0,1);
+    lcd.print("bem! :)");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+  }
+  else if (respostas[0]==1 && respostas[1]==2 && respostas[2]==2 && respostas[3]==2 && respostas[4]==2 && fase == 5) {
+     lcd.print("Voce esta com");
+    lcd.setCursor(0,1);
+    lcd.print("Dor de garganta");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar Ibuprofeno ");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+  }
+  else if (respostas[0]==2 && respostas[1]==1 && respostas[2]==2 && respostas[3]==2 && respostas[4]==2 && fase == 5) {
+    lcd.print("Voce esta ");
+    lcd.setCursor(0,1);
+    lcd.print("com febre");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar Ibuprofeno ");  
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+  }
+  else if (respostas[0]==2 && respostas[1]==2 && respostas[2]==2 && respostas[3]==2 && respostas[4]==1 && fase == 5) {
+    lcd.print("Voce esta com");
+    lcd.setCursor(0,1);
+    lcd.print("dor de cabeca ");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar Paracetamol ");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+  }
+  
+  else if (respostas[0]==2 && respostas[1]==2 && fase == 5) {
+    lcd.print("Voce tem rinite ");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar Loratadina ");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+  }
+  else if (respostas[0]==2 && fase == 5) {
+    lcd.print("Voce tem");
+    lcd.setCursor(0,1);
+    lcd.print("sinusite");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar Azithmycin ");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+  }
+  else if (respostas[1]==2 && fase == 5) {
+    lcd.print("Você está");
+    lcd.setCursor(0,1);
+    lcd.print("resfriado");
+    delay(3000);
+    lcd.clear();
+    lcd.print("tomar cinegripe");
+    delay(6000);
+    lcd.clear();
+    fase = 0;
+
+  }
+}
